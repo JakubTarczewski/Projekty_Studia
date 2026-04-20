@@ -1,0 +1,404 @@
+#include <iostream>
+#include <fstream>
+#include <cstdio>
+
+using namespace std;
+//Jakub Tarczewski 198235 EiT1 Metar
+int main() {
+        char wybor;
+        char kontynuacja;
+        char p_odczyt[50];
+        char p_zapis[50];
+        bool trwanie = true;
+        
+        while(trwanie == true){
+        cout << "****************************************" << endl;
+    cout << "*            Witaj w METAR!            *" << endl;
+    cout << "****************************************" << endl;
+    cout << "*    Autor: Jakub Tarczewski 198235    *" << endl;
+    cout << "****************************************" << endl;
+        cout << "* Opcje menu:                          *"<<endl;
+        cout << "*         q - zakoncz program          *"<<endl;
+        cout << "*         o - wykonanie programu       *"<<endl; 
+        cout << "****************************************" << endl;
+        cin>>wybor;
+        switch(wybor){
+                case 'q':{
+                        system("cls");
+                        cout << "Dziekuje za skorzystanie z programu" << endl;
+                        trwanie = false;
+                        break;
+                }
+                case 'o':{
+                        cout << "Podaj nazwe pliku do odczytu: " << endl;
+                        cin >> p_odczyt;
+                        cout << "Podaj nazwe pliku do zapisu: " << endl;
+                        cin >> p_zapis; 
+                        
+                        FILE* odczyt = fopen(p_odczyt, "r");
+                        FILE* zapis = fopen(p_zapis, "w");
+                        if (odczyt == NULL){
+                                cout << "<!> Nie odczytano pliku: " << p_odczyt << "<!>" << endl;
+                                break;
+                        }
+                        system("cls");
+                        cout << "Zawartosc pliku: " << p_odczyt << ":" << endl;
+                        
+                        char line[256];
+                        int liczba_lini = 0;
+                        while (fgets(line, sizeof(line), odczyt)) {
+                                liczba_lini++;
+                                
+                                int dzien = 0;
+                                int godzina = 0;
+                                int minuta = 0;
+                                int predkosc = 0;
+                                int poryw = 0;
+                                int temp = 0;
+                                int rosa = 0;
+                                int cisnienie = 0;
+                                
+                                char kierunek[16];
+                                char zjawiska[16];
+                                 for (int i = 0; i < 16; ++i) {
+                                        zjawiska[i] = '\0'; 
+                                        kierunek[i] = '\0'; 
+                            }
+                        
+                int liczba_spacji = 0;
+                int liczba_slow = 0;
+                for (int i = 0; line[i] != '\0'; ++i) {
+                    if (line[i] == ' ') {
+                        liczba_spacji++;
+                    }
+                }
+                                liczba_slow = liczba_spacji + 1;
+                        // ----------------------------------------------------------------------------
+                        if (liczba_slow == 6) {
+                                sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, zjawiska, &poryw, &temp, &rosa, &cisnienie);
+                                    if (poryw == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, zjawiska, &temp, &rosa, &cisnienie);
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, zjawiska, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                                                if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, zjawiska, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                                                if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, zjawiska, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                                                        if (poryw != 0) {
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, zjawiska, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                                                if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, zjawiska, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                                                if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, zjawiska, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                                }
+                                            }
+                    }
+                        // ----------------------------------------------------------------------------
+                        if (liczba_slow == 7) {
+                        sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                    if (poryw == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                                    if (poryw != 0) {
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                }
+                                        // ----------------------------------------------------------------------------
+                                    if (liczba_slow == 8) {
+                        sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                    if (poryw == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                                    if (poryw != 0) {
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                }
+                                        // ----------------------------------------------------------------------------
+                                if (liczba_slow == 9) {
+                        sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                    if (poryw == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                                    if (poryw != 0) {
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                }
+                                        // ----------------------------------------------------------------------------
+                                        if (liczba_slow == 10) {
+                        sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                    if (poryw == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                                    if (poryw != 0) {
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                }
+                                        // ----------------------------------------------------------------------------
+                                        if (liczba_slow == 11) {
+                        sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                    if (poryw == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                                    if (poryw != 0) {
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                }
+                                        // ----------------------------------------------------------------------------
+                                        if (liczba_slow == 12) {
+                        sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                    if (poryw == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                                    if (poryw != 0) {
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                }
+                                        // ----------------------------------------------------------------------------
+                                        if (liczba_slow == 13) {
+                        sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                    if (poryw == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %*s %*s %d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dKT %*s %*s %*s %*s %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                                    if (poryw != 0) {
+                                        if (temp == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %*s %*s M%d/%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                        }
+                                        if (rosa == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %*s %*s %d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            rosa = rosa * (-1);
+                                        }
+                                        if (cisnienie == 0) {
+                                            sscanf(line, "%*s %2d%2d%2dZ %3s%2dG%2dKT %*s %*s %*s %*s %*s %*s %*s %*s M%d/M%d Q%d", &dzien, &godzina, &minuta, kierunek, &predkosc, &poryw, &temp, &rosa, &cisnienie);
+                                            temp = temp * (-1);
+                                            rosa = rosa * (-1);
+                                        }
+                                    }
+                }
+                                // ----------------------------------------------------------------------------
+                                if(liczba_lini <= 3){
+                                cout << line << endl;
+                                cout << "Dzien: " << (dzien < 10 ? "0" : "") << dzien << endl;
+                                cout << "Czas UTC: "  << (godzina < 10 ? "0" : "") << godzina << ":" << (minuta < 10 ? "0" : "") << minuta << endl;
+                                if(kierunek[0] == 'V'){
+                                        cout << "Kierunek wiatru: zmienny " << " z predkoscia: " << predkosc << " wezlow";
+                                }
+                                else{
+                                cout << "Kierunek wiatru: " << kierunek << " z predkoscia: " << predkosc << " wezlow";
+                                }
+                                if (poryw > 0) cout << " w porywach do " << poryw << " wezlow";
+                                cout  << endl;
+                                if (zjawiska[0] == 'C'){
+                                 cout <<"Zjawiska: "<< "brak chmur i dobra widzialnosc";
+                                cout  << endl;
+                                }
+                                cout << "Temperatura: " << temp << " stopnie C" << endl;
+                                cout << "Punkt rosy: " << rosa << " stopni C" << endl;
+                                cout << "Cisnienie: " << cisnienie << " hPa" << endl;
+                                cout << "-------------------------" << endl;
+                                }
+                                //------------------------------------------------------------------------------
+                                fprintf(zapis, line);
+                    fprintf(zapis, "Dzien: %02d\n", dzien); 
+                                   fprintf(zapis, "Czas UTC: %02d:%02d\n", godzina, minuta);
+                                   if(kierunek[0] == 'V'){
+                                fprintf(zapis, "Kierunek wiatru: zmienny z predkoscia: %d wezlow", predkosc);
+                                }
+                                else{
+                                fprintf(zapis, "Kierunek wiatru: %s z predkoscia: %d wezlow", kierunek, predkosc);
+                                }
+                            if (poryw > 0) {
+                                fprintf(zapis, " w porywach do %d wezlow", poryw);
+                            }
+                            fprintf(zapis, "\n");
+                            fprintf(zapis, "Temperatura: %d°C\n", temp);
+                            fprintf(zapis, "Punkt rosy: %d°C\n", rosa);
+                            fprintf(zapis, "Cisnienie: %d hPa\n", cisnienie);
+                            fprintf(zapis, "-------------------------\n");
+                    }
+                        fclose(zapis);
+                        fclose(odczyt);
+                        break;  
+                }
+        }
+        }
+        return 0;
+}
